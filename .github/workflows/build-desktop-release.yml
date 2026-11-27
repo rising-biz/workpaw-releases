@@ -396,7 +396,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
-          version: 11.21.0
+          version: 12.23.0
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -414,7 +414,7 @@ jobs:
           mkdir -p "$shim_dir"
           cat > "$shim_dir/pnpm" <<'SH'
           #!/usr/bin/env bash
-          exec corepack pnpm@11.11.0 "$@"
+          exec npx -y pnpm@12.23.0 "$@"
           SH
           chmod +x "$shim_dir/pnpm"
           GITHUB_WORKSPACE="$PWD" PATH="$shim_dir:$PATH" bash scripts/ci/setup-workpaw-ui.sh

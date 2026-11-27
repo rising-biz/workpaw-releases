@@ -211,8 +211,8 @@ jobs:
       # The console Dockerfile builds from the workspace root: this sibling
       # checkout satisfies its file:../../workpaw-ui dependency (public repo,
       # no token required). The pnpm install/build both happen inside the
-      # image build itself (corepack reads the console's pinned
-      # packageManager), matching workpaw-admin's own build-images.yml.
+      # image build itself (the Dockerfile installs the same pinned pnpm
+      # as the console's packageManager), matching workpaw-admin's own build-images.yml.
       - name: Check out workpaw-ui (pinned)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -308,12 +308,12 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
-          version: 11.11.0
+          version: 12.23.0
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 26.13.1
           cache: pnpm
           cache-dependency-path: |
             workpaw-web/pnpm-lock.yaml
