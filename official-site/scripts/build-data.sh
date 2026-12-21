@@ -76,10 +76,10 @@ fi
 # AppImage/deb 用下划线分隔，rpm 用连字符并带 -1 release 段）；改名后新版本
 # 产物相应变为 WorkPaw_* / WorkPaw-*。不再匹配旧 Workpaw_* 资产属预期——
 # 本脚本只归类最新一次 release。
-# 不匹配任何选择器且命中 .sig/.app.tar.gz/latest.json 的资产跳过（更新器专用，不入镜像）；
+# 更新包、签名及签名状态元数据不属于可安装文件，不入镜像；
 # 其余任何未预期资产名一律报错退出——新平台出现时应人工审核并扩展此表。
 echo "==> 按 10 个选择器归类资产…" >&2
-META="$(python3 - "$RELEASE_JSON" "$ASSETS_TSV" "$SAMPLE" <<'PY'
+META="$(python3 -I - "$RELEASE_JSON" "$ASSETS_TSV" "$SAMPLE" <<'PY'
 import fnmatch, json, re, sys
 
 release_path, assets_tsv_path, sample = sys.argv[1:4]
@@ -104,7 +104,7 @@ SELECTORS = [
     ("WorkPaw-*.aarch64.rpm",     "linux-arm64","Linux（ARM64）","ARM64",         "rpm"),
 ]
 SKIP_SUFFIXES = (".sig", ".app.tar.gz")
-SKIP_EXACT = ("latest.json",)
+SKIP_EXACT = ("latest.json", "signing.json")
 # 示例模式与 sha256 同理：digest 只做占位（不写 manifest，占位值不进 downloads.json）
 SAMPLE_DIGEST = "(本地示例构建)"
 
@@ -143,7 +143,7 @@ with open(assets_tsv_path, "w", encoding="utf-8") as f:
 
 print(f"{tag}\t{tag[1:] if tag.startswith('v') else tag}\t{published_at[:10]}", end="")
 print(
-    f"归类完成：{len(rows)} 件安装包入选，跳过 {skipped} 件（.sig/.app.tar.gz/latest.json）。",
+    f"归类完成：{len(rows)} 件安装包入选，跳过 {skipped} 件（.sig/.app.tar.gz/latest.json/signing.json）。",
     file=sys.stderr,
 )
 PY
@@ -177,7 +177,7 @@ else
   MANIFEST_ARG="$MANIFEST_TSV"
 fi
 
-python3 - "$RELEASE_JSON" "$ASSETS_TSV" "$MANIFEST_ARG" "$OUT_JSON" "$COS_PUBLIC_BASE" <<'PY'
+python3 -I - "$RELEASE_JSON" "$ASSETS_TSV" "$MANIFEST_ARG" "$OUT_JSON" "$COS_PUBLIC_BASE" <<'PY'
 import json, sys
 
 release_path, assets_tsv_path, manifest_arg, out_path, cos_base = sys.argv[1:6]
