@@ -65,7 +65,7 @@ env:
   IMAGE_NAMESPACE: 364950776
   # reviewed workpaw-ui commit（与 build-desktop-release.yml 同一钉版；
   # 源码仓库各自 CI 的 UI 钉版更新时一并评估）
-  WORKPAW_UI_REF: e9dbc17e678200da6b19b8002dedd5d5887a2709
+  WORKPAW_UI_REF: 3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d
 
 jobs:
   preflight:

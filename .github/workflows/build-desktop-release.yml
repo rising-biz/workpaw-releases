@@ -35,7 +35,7 @@ env:
   RELEASE_REPOSITORY: rising-biz/workpaw-releases
   SOURCE_REPOSITORY: rising-biz/workpaw-desktop
   WORKPAW_UI_REPOSITORY: https://github.com/rising-biz/workpaw-ui.git
-  WORKPAW_UI_REF: e9dbc17e678200da6b19b8002dedd5d5887a2709 # reviewed workpaw-ui commit
+  WORKPAW_UI_REF: 3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d # reviewed workpaw-ui commit
 
 jobs:
   preflight:
@@ -189,6 +189,12 @@ jobs:
   build:
     name: Build ${{ matrix.name }}
     needs: [preflight, prepare-release]
+    # Each matrix leg emits only its own verified result. Credential presence is
+    # not proof that the installer was signed.
+    outputs:
+      signed_aarch64-apple-darwin: ${{ steps.verified-apple.outputs.signed_aarch64-apple-darwin }}
+      signed_x86_64-apple-darwin: ${{ steps.verified-apple.outputs.signed_x86_64-apple-darwin }}
+      signed_x86_64-pc-windows-msvc: ${{ steps.verified-windows.outputs.signed_x86_64-pc-windows-msvc }}
     strategy:
       fail-fast: false
       # Tauri merges latest.json into the release. Keep writes serial so one
@@ -396,7 +402,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
-          version: 12.23.0
+          version: 12.30.1
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -504,6 +510,7 @@ jobs:
       # 会硬失败并给出补救指引（跨仓需求：桌面仓确认转发行为，或直接在
       # tauri.conf.json 配置 bundle.windows 签名段）。
       - name: Verify Windows Authenticode signatures (fail-closed)
+        id: verified-windows
         if: matrix.target == 'x86_64-pc-windows-msvc' && steps.windows-signing.outputs.signed_x86_64-pc-windows-msvc == 'true'
         shell: bash
         run: |
@@ -537,10 +544,12 @@ jobs:
             exit 1
           fi
           echo "Windows 安装包 Authenticode 签名复核通过（${#files[@]} 件）。"
+          printf 'signed_%s=true\n' "${{ matrix.target }}" >> "$GITHUB_OUTPUT"
 
-      # MAC_NOTARIZE=1 时构建后复核：.app 必须有效 codesign 且带公证 staple。
-      - name: Verify macOS codesign and notarization staple (fail-closed)
-        if: matrix.apple_signing && env.MAC_NOTARIZE == '1'
+      # 配置 Apple 签名后始终校验 DMG 中的应用；公证模式还必须验证 staple。
+      - name: Verify macOS codesign and optional notarization staple (fail-closed)
+        id: verified-apple
+        if: matrix.apple_signing && (env.MAC_NOTARIZE == '1' || env.APPLE_CERTIFICATE != '')
         shell: bash
         run: |
           set -euo pipefail
@@ -562,11 +571,14 @@ jobs:
             fi
             echo "==> codesign --verify --strict: $app"
             codesign --verify --strict --verbose=1 "$app"
-            echo "==> stapler validate: $app"
-            xcrun stapler validate "$app"
+            codesign --display --verbose=4 "$app" 2>&1 | grep '^Authority=' >/dev/null
+            if [[ "${MAC_NOTARIZE:-}" == 1 ]]; then
+              xcrun stapler validate "$app"
+            fi
             hdiutil detach "$mnt"
-            echo "    $dmg：codesign 与公证 staple 复核通过。"
+            echo "    $dmg：Apple 签名复核通过。"
           done
+          printf 'signed_%s=true\n' "${{ matrix.target }}" >> "$GITHUB_OUTPUT"
 
       # 未签名产物横幅（P0-4）：无凭据=保持现状（Tauri updater 签名 only），
       # 但必须在 job summary 明示「企业分发前必须完成签名」。
