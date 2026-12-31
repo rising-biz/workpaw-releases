@@ -423,14 +423,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          shim_dir="$RUNNER_TEMP/workpaw-ui-pnpm"
-          mkdir -p "$shim_dir"
-          cat > "$shim_dir/pnpm" <<'SH'
-          #!/usr/bin/env bash
-          exec pnpm@12.30.1 "$@"
-          SH
-          chmod +x "$shim_dir/pnpm"
-          GITHUB_WORKSPACE="$PWD" PATH="$shim_dir:$PATH" bash scripts/ci/setup-workpaw-ui.sh
+          GITHUB_WORKSPACE="$PWD" bash scripts/ci/setup-workpaw-ui.sh
 
       - name: Install Desktop dependencies
         working-directory: source
