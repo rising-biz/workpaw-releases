@@ -1,0 +1,25 @@
+{
+  "name": "REQUIRE_CODE_SIGNING=true 且证据齐备 → 签名闸门通过（exit 0）",
+  "env": {
+    "APPLE_AARCH64_SIGNED": "true",
+    "APPLE_X86_64_SIGNED": "true",
+    "WINDOWS_SIGNED": "true",
+    "REQUIRE_CODE_SIGNING": "true"
+  },
+  "releaseTag": "v0.4.3",
+  "sourceSha": "cccccccccccccccccccccccccccccccccccccccc",
+  "isPrerelease": "false",
+  "expectExitCode": 0,
+  "expectUnsignedBanner": false,
+  "expectGateMessage": "签名闸门通过",
+  "expectSigningJson": {
+    "tag": "v0.4.3",
+    "source_sha": "cccccccccccccccccccccccccccccccccccccccc",
+    "prerelease": false,
+    "updater_signature_sidecars": true,
+    "apple_codesign": true,
+    "windows_authenticode": true,
+    "linux_native_signing": "not-applicable",
+    "require_code_signing_env": "true"
+  }
+}

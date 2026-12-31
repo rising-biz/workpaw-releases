@@ -1,0 +1,24 @@
+{
+  "name": "macOS Intel 腿缺签名证据（输出为空）→ apple_codesign 聚合为 false 并打未签名横幅",
+  "env": {
+    "APPLE_AARCH64_SIGNED": "true",
+    "APPLE_X86_64_SIGNED": "",
+    "WINDOWS_SIGNED": "true",
+    "REQUIRE_CODE_SIGNING": ""
+  },
+  "releaseTag": "v0.4.1",
+  "sourceSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "isPrerelease": "false",
+  "expectExitCode": 0,
+  "expectUnsignedBanner": true,
+  "expectSigningJson": {
+    "tag": "v0.4.1",
+    "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "prerelease": false,
+    "updater_signature_sidecars": true,
+    "apple_codesign": false,
+    "windows_authenticode": true,
+    "linux_native_signing": "not-applicable",
+    "require_code_signing_env": "unset"
+  }
+}

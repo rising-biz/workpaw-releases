@@ -45,6 +45,9 @@ env:
 
 jobs:
   sync:
+    # repository/ref 守卫：与 build-server-images / hub-maintenance 同一模型，
+    # 本作业挂 desktop-releases Environment（COS 凭据），守卫必须本地可见。
+    if: github.repository == 'rising-biz/workpaw-releases' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: desktop-releases
     timeout-minutes: 15

@@ -1,0 +1,67 @@
+{
+  "schema": "workpaw.release-plan.v1",
+  "release": {
+    "id": "workpaw-desktop-v0.4.0",
+    "tag": "v0.4.0",
+    "channel": "stable",
+    "repository": "rising-biz/workpaw-releases"
+  },
+  "components": [
+    {
+      "name": "desktop",
+      "repository": "rising-biz/workpaw-desktop",
+      "ref": "refs/tags/v0.4.0",
+      "resolved_sha": "1111111111111111111111111111111111111111",
+      "tag_policy": "annotated"
+    },
+    {
+      "name": "workpaw-ui",
+      "repository": "rising-biz/workpaw-ui",
+      "ref": "3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d",
+      "resolved_sha": "3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d",
+      "tag_policy": "immutable"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "desktop",
+      "to": "workpaw-ui",
+      "reason": "desktop shared UI workspace dependency"
+    }
+  ],
+  "toolchain": {
+    "manifest": {
+      "node": "26.13.1",
+      "pnpm": "12.30.1",
+      "rust": "1.97.1",
+      "buildx": "0.29.1"
+    },
+    "base_images": [
+      {
+        "name": "ubuntu-24.04",
+        "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ]
+  },
+  "registry": {
+    "host": "docker.io",
+    "namespace": "364950776",
+    "immutable_tags": true
+  },
+  "targets": [
+    {
+      "name": "linux-x86_64",
+      "platform": "x86_64-unknown-linux-gnu"
+    }
+  ],
+  "artifact_policy": {
+    "sbom_required": true,
+    "provenance_required": true,
+    "signature_required": true,
+    "sbom_formats": ["spdx-json"]
+  },
+  "signing_policy": {
+    "algorithm": "ed25519",
+    "payload": "artifact-digest-uri"
+  }
+}

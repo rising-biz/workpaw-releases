@@ -1,0 +1,122 @@
+{
+  "plan": {
+    "schema": "workpaw.release-plan.v1",
+    "release": {
+      "id": "workpaw-desktop-v0.4.0",
+      "tag": "v0.4.0",
+      "channel": "stable",
+      "repository": "rising-biz/workpaw-releases"
+    },
+    "components": [
+      {
+        "name": "desktop",
+        "repository": "rising-biz/workpaw-desktop",
+        "ref": "refs/tags/v0.4.0",
+        "resolved_sha": "1111111111111111111111111111111111111111",
+        "tag_policy": "annotated"
+      },
+      {
+        "name": "workpaw-ui",
+        "repository": "rising-biz/workpaw-ui",
+        "ref": "3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d",
+        "resolved_sha": "3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d",
+        "tag_policy": "immutable"
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "desktop",
+        "to": "workpaw-ui",
+        "reason": "desktop shared UI workspace dependency"
+      }
+    ],
+    "toolchain": {
+      "manifest": {
+        "node": "26.13.1",
+        "pnpm": "12.30.1",
+        "rust": "1.97.1",
+        "buildx": "0.29.1"
+      },
+      "base_images": [
+        {
+          "name": "ubuntu-24.04",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ]
+    },
+    "registry": {
+      "host": "docker.io",
+      "namespace": "364950776",
+      "immutable_tags": true
+    },
+    "targets": [
+      {
+        "name": "linux-x86_64",
+        "platform": "x86_64-unknown-linux-gnu"
+      }
+    ],
+    "artifact_policy": {
+      "sbom_required": true,
+      "provenance_required": true,
+      "signature_required": true,
+      "sbom_formats": [
+        "spdx-json"
+      ]
+    },
+    "signing_policy": {
+      "algorithm": "ed25519",
+      "payload": "artifact-digest-uri"
+    }
+  },
+  "artifacts": [
+    {
+      "schema": "workpaw.artifact-record.v1",
+      "artifact_id": "desktop-linux-x86_64-v0.4.0",
+      "name": "workpaw-linux-x86_64.tar.gz",
+      "kind": "desktop-installer",
+      "target": "linux-x86_64",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "92b8af21bc55906294bcc73b8b3a7f1429e1817e62ecab3994b0872d620958fd"
+      },
+      "artifact_path": "files/workpaw-linux-x86_64.tar.gz",
+      "source": {
+        "component": "desktop",
+        "repository": "rising-biz/workpaw-desktop",
+        "ref": "refs/tags/v0.4.0",
+        "resolved_sha": "1111111111111111111111111111111111111111"
+      },
+      "toolchain": {
+        "manifest": {
+          "node": "26.13.1",
+          "pnpm": "12.30.1",
+          "rust": "1.97.1",
+          "buildx": "0.29.1"
+        }
+      },
+      "sbom": {
+        "format": "spdx-json",
+        "path": "files/sbom.spdx.json",
+        "digest": "sha256:6f51451e610627a1ba67ee0242f80febdfaeabc14ad8a65ad2c29adea3f7f190",
+        "subject_digest": "sha256:92b8af21bc55906294bcc73b8b3a7f1429e1817e62ecab3994b0872d620958fd"
+      },
+      "provenance": {
+        "format": "in-toto",
+        "predicate_type": "https://slsa.dev/provenance/v1",
+        "builder_id": "https://github.com/rising-biz/workpaw-releases/actions",
+        "source_sha": "1111111111111111111111111111111111111111",
+        "subject_digest": "sha256:92b8af21bc55906294bcc73b8b3a7f1429e1817e62ecab3994b0872d620958fd",
+        "path": "files/provenance.intoto.json",
+        "digest": "sha256:0475670ba05226023cfd12eea9afbc29992ab673afa621bf8c72759b7b13f16e"
+      },
+      "signatures": [
+        {
+          "algorithm": "ed25519",
+          "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAG0z+2e3PVWfi7YxSkJnxlQLtuNR+99oOKet4ofNnTM0=\n-----END PUBLIC KEY-----\n",
+          "signature_base64": "v6VJFptOmk7j69+v5XmXxfTOIkt5bn5vDynX7vPTen+pNZlJGQclV/jmLR1biQ40KnIAXCdwMYVyxXbMChyZAg==",
+          "payload": "sha256:92b8af21bc55906294bcc73b8b3a7f1429e1817e62ecab3994b0872d620958fd"
+        }
+      ]
+    }
+  ]
+}

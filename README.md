@@ -107,6 +107,40 @@ node scripts/release-orchestrate.mjs --tag v0.0.26 --dry-run  # 干跑：联网�
 任一步失败即停并给出补救动作；`--skip=<step>` 可显式跳过某步（打印警告，漏步
 风险自担）。脚本位于 `scripts/release-orchestrate.mjs`，无第三方依赖。
 
+## 离线静态门禁（static-checks.yml）
+
+`.github/workflows/static-checks.yml` 在 push/PR 上执行两类**离线**检查（只读、
+不挂 `desktop-releases` Environment、不引用任何 secrets，绝不触发任何发版
+工作流）：
+
+1. `actionlint`（钉版 1.7.12 + 官方 SHA256SUMS 校验，与 gitleaks/rclone/hugo
+   同一套钉版法）：工作流语法与表达式校验。
+2. `node scripts/check-release-workflows.mjs`：发版流水线契约，全部零依赖、
+   离线执行——
+
+   - **触发边界**：dispatch 型工作流只允许 `workflow_dispatch`，禁止 push/PR/
+     外部事件触发器；`secret-scan`/`static-checks` 这类无秘密工作流必须保持
+     只读、无 Environment、无 secrets 引用。
+   - **repository/ref 守卫**：挂 `desktop-releases` Environment 的每个作业必须
+     本地携带 `github.repository` + `github.ref == main` 守卫。
+   - **权限最小化**：顶层 `permissions` 必须显式声明且只含 `contents`。
+   - **矩阵签名聚合 fixtures**：抽取 `build-desktop-release.yml` 聚合 step 的
+     bash 本体，stub 掉 `gh` 后离线真跑 `scripts/fixtures/release-signing/*.json`，
+     断言 `signing.json` 内容、`REQUIRE_CODE_SIGNING=true` 硬门禁的退出码与
+     「未签名产物」横幅（含「矩阵腿全空 → 聚合 fail-closed」用例）。
+   - **镜像 digest 汇总 fixtures**：抽取 `build-server-images.yml` summary step
+     离线跑四类输入（带 `sha256:` 前缀 / 裸 hex / 缺失 / 畸形），断言前缀归一
+     渲染一次、非法值 fail-closed（本作业退出非零）。
+   - **web 镜像构建上下文**：断言 `Dockerfile.release.dockerignore` 由工作流
+     生成于构建步之前、排除 `.git`/`node_modules`，且绝不排除 `dist/`、
+     `nginx.conf` 等发布产物依赖。
+
+改 `.github/workflows/**` 前后先在本地跑：
+
+```bash
+node scripts/check-release-workflows.mjs
+```
+
 ## 冻结工作流守卫（sync-download-site.yml）
 
 `.github/workflows/sync-download-site.yml`（前代内网下载站）已冻结：桶根唯一
@@ -165,6 +199,32 @@ content="#0B1F14">`，`deploy-official-site` 部署后会回读校验同一标�
   桌面仓产物门禁后续同步该签名标志校验）。
 - Linux 无 OS 级安装包签名（Tauri updater 签名 only）；企业内网如需 apt/yum
   仓库 GPG 签名，属外部事项清单。
+
+## 离线 ReleasePlan / artifact provenance 门禁
+
+本仓新增 `scripts/release-plan.mjs`，用于在不访问 GitHub、registry 或任何发布秘密的
+情况下校验机器可读的 ReleasePlan 与 ArtifactRecord。校验内容包括：
+
+- 每个组件的 `ref` 与已解析的 40 位 `resolved_sha`，依赖边和不可变 tag 策略；
+- exact Node/pnpm/Rust/Buildx 版本与 base image `sha256:<64hex>`，拒绝 `latest`、
+  `^`、`~`、`*` 等浮动选择器；
+- ArtifactRecord 的制品 digest、源 SHA、toolchain manifest、SPDX/CycloneDX SBOM
+  subject，以及 SLSA/in-toto provenance 的 builder、predicate 和 source SHA；
+- SBOM/provenance 文件的实际 sha256 对账，以及 Ed25519 签名对
+  `sha256:<artifact-digest>` 的真实密码学验签。仅存在 `.sig` 或 metadata 字段不会被视为可信。
+
+离线 fixture 测试覆盖有效记录、篡改 artifact digest、SBOM/provenance subject、source SHA、
+toolchain、签名以及重复 artifact ID：
+
+```bash
+node scripts/test-release-plan.mjs
+node scripts/release-plan.mjs --bundle scripts/fixtures/release-plan/valid-bundle.json
+```
+
+服务器镜像的四个 `docker/build-push-action` 步骤现在显式产出 `provenance: mode=max`、
+`sbom: true` 和 `org.opencontainers.image.{version,revision,source}` OCI labels；离线
+`check-release-workflows.mjs` 会阻止这些契约回退。该门禁不改变手动 dispatch、
+`desktop-releases` Environment 秘密边界，也不自动触发任何发布工作流。
 
 ## 镜像仓库迁移与 cosign/SBOM 接线清单
 

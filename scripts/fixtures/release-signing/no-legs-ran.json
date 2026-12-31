@@ -1,0 +1,24 @@
+{
+  "name": "所有矩阵腿失败/被跳过（输出全空）→ 聚合 fail-closed 为全 false，不静默通过",
+  "env": {
+    "APPLE_AARCH64_SIGNED": "",
+    "APPLE_X86_64_SIGNED": "",
+    "WINDOWS_SIGNED": "",
+    "REQUIRE_CODE_SIGNING": ""
+  },
+  "releaseTag": "v0.0.16",
+  "sourceSha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "isPrerelease": "false",
+  "expectExitCode": 0,
+  "expectUnsignedBanner": true,
+  "expectSigningJson": {
+    "tag": "v0.0.16",
+    "source_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "prerelease": false,
+    "updater_signature_sidecars": true,
+    "apple_codesign": false,
+    "windows_authenticode": false,
+    "linux_native_signing": "not-applicable",
+    "require_code_signing_env": "unset"
+  }
+}

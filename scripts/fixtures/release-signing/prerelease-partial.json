@@ -1,0 +1,24 @@
+{
+  "name": "prerelease + 全部矩阵腿无 OS 级签名 → signing.json 标记 prerelease=true 且全 false",
+  "env": {
+    "APPLE_AARCH64_SIGNED": "",
+    "APPLE_X86_64_SIGNED": "",
+    "WINDOWS_SIGNED": "true",
+    "REQUIRE_CODE_SIGNING": ""
+  },
+  "releaseTag": "v0.5.0-beta.1",
+  "sourceSha": "dddddddddddddddddddddddddddddddddddddddd",
+  "isPrerelease": "true",
+  "expectExitCode": 0,
+  "expectUnsignedBanner": true,
+  "expectSigningJson": {
+    "tag": "v0.5.0-beta.1",
+    "source_sha": "dddddddddddddddddddddddddddddddddddddddd",
+    "prerelease": true,
+    "updater_signature_sidecars": true,
+    "apple_codesign": false,
+    "windows_authenticode": true,
+    "linux_native_signing": "not-applicable",
+    "require_code_signing_env": "unset"
+  }
+}

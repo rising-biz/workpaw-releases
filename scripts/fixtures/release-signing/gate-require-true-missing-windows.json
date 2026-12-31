@@ -1,0 +1,25 @@
+{
+  "name": "REQUIRE_CODE_SIGNING=true 且 windows 证据缺失 → 硬失败（exit 1）",
+  "env": {
+    "APPLE_AARCH64_SIGNED": "true",
+    "APPLE_X86_64_SIGNED": "true",
+    "WINDOWS_SIGNED": "",
+    "REQUIRE_CODE_SIGNING": "true"
+  },
+  "releaseTag": "v0.4.2",
+  "sourceSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "isPrerelease": "false",
+  "expectExitCode": 1,
+  "expectUnsignedBanner": false,
+  "expectStderrIncludes": "REQUIRE_CODE_SIGNING=true",
+  "expectSigningJson": {
+    "tag": "v0.4.2",
+    "source_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "prerelease": false,
+    "updater_signature_sidecars": true,
+    "apple_codesign": true,
+    "windows_authenticode": false,
+    "linux_native_signing": "not-applicable",
+    "require_code_signing_env": "true"
+  }
+}

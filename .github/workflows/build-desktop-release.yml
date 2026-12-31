@@ -45,6 +45,9 @@ jobs:
     timeout-minutes: 15
     environment:
       name: desktop-releases
+    # 只读作业：PAT 检出 + 校验脚本 + gitleaks，不需要 GITHUB_TOKEN 写权限。
+    permissions:
+      contents: read
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
       is_prerelease: ${{ steps.release-input.outputs.is_prerelease }}
@@ -143,6 +146,9 @@ jobs:
   prepare-release:
     name: Prepare public draft release
     needs: preflight
+    # 与 preflight 同一 repository/ref 守卫（每个作业本地强制，与
+    # build-server-images.yml 同一模型，不依赖 needs 传递的隐性跳过）。
+    if: github.repository == 'rising-biz/workpaw-releases' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -189,6 +195,9 @@ jobs:
   build:
     name: Build ${{ matrix.name }}
     needs: [preflight, prepare-release]
+    # 与 preflight 同一 repository/ref 守卫：本作业挂 desktop-releases
+    # Environment（签名/公证凭据），守卫必须本地可见，不能只靠 needs 链。
+    if: github.repository == 'rising-biz/workpaw-releases' && github.ref == 'refs/heads/main'
     # Each matrix leg emits only its own verified result. Credential presence is
     # not proof that the installer was signed.
     outputs:
@@ -622,6 +631,8 @@ jobs:
   verify-release:
     name: Verify public updater manifest
     needs: [preflight, build]
+    # 与 preflight 同一 repository/ref 守卫（本作业会回写 Release 资产）。
+    if: github.repository == 'rising-biz/workpaw-releases' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -805,6 +816,8 @@ jobs:
   publish:
     name: Publish verified public release
     needs: [preflight, verify-release]
+    # 与 preflight 同一 repository/ref 守卫（本作业把 draft 转正）。
+    if: github.repository == 'rising-biz/workpaw-releases' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -825,8 +838,13 @@ jobs:
   verify-public-release:
     name: Confirm public updater downloads
     needs: [preflight, publish]
+    # 与 preflight 同一 repository/ref 守卫。
+    if: github.repository == 'rising-biz/workpaw-releases' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # 只读作业：匿名下载校验（gh download + curl HEAD）不需要写权限。
+    permissions:
+      contents: read
     env:
       RELEASE_TAG: ${{ inputs.desktop_tag }}
       IS_PRERELEASE: ${{ needs.preflight.outputs.is_prerelease }}

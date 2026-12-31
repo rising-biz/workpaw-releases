@@ -1,0 +1,62 @@
+# 离线静态门禁：本仓「测试体系」的静态半边（与 secret-scan.yml 同一边界）。
+#
+# 边界（与仓库 AGENTS.md/CLAUDE.md 一致）：push/PR 触发、只读、不挂
+# desktop-releases Environment、不引用任何 secrets；本工作流不构建、不签名、
+# 不上传、绝不 dispatch 任何发版工作流。需要网络的一步只有下载钉版 actionlint
+# 本体（官方 SHA256SUMS 校验后才执行，与 gitleaks/rclone/hugo 同一套钉版法）。
+#
+# 三件事：
+#   1. actionlint（钉版 1.7.12）：工作流语法与表达式校验。
+#      （1.7.7 及更早会误报 macos-15-intel 标签，升级到 1.7.12 后消除。）
+#   2. node scripts/check-release-workflows.mjs：发版流水线契约——触发边界、
+#      repository/ref 守卫、权限最小化、矩阵签名聚合 fixtures、镜像 digest
+#      汇总 fixtures、web 镜像构建上下文排除契约。零依赖、离线。
+#   3. node scripts/test-release-plan.mjs：ReleasePlan/artifact provenance
+#      fixtures——resolved source SHA、exact toolchains、SBOM/SLSA subjects、
+#      artifact digests 与 Ed25519 签名的离线校验。
+# 改 .github/workflows/** 前先在本地跑这三条；改动必须让本工作流保持绿色。
+name: static-checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: actionlint + release pipeline contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint (pinned, checksum verified)
+        run: |
+          set -euo pipefail
+          version="1.7.12"
+          archive="${RUNNER_TEMP}/actionlint_${version}_linux_amd64.tar.gz"
+          curl -sSfL --retry 3 -o "${archive}" "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_linux_amd64.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  ${archive}" | sha256sum --check --strict
+          mkdir -p "${RUNNER_TEMP}/actionlint-bin"
+          tar -xzf "${archive}" -C "${RUNNER_TEMP}/actionlint-bin" actionlint
+          echo "${RUNNER_TEMP}/actionlint-bin" >> "$GITHUB_PATH"
+
+      - name: actionlint
+        run: actionlint -no-color
+
+      - name: Release pipeline contract checks (offline)
+        run: node scripts/check-release-workflows.mjs
+
+      - name: ReleasePlan and artifact provenance fixtures (offline)
+        run: node scripts/test-release-plan.mjs

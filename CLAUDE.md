@@ -16,3 +16,5 @@ WorkPaw Desktop 的公开制品分发与自动构建编排仓库。它只包含�
 ## 测试约定（2026-11-25 起，取代「不新增测试」旧约定）
 
 本仓库无产品源码，测试门禁体现为：工作流改动的静态校验（actionlint/yamllint 等适用检查）+ 真实 dispatch 冒烟（构建产物、签名、`latest.json` 校验流程），改动必须验证通过后才能交付。日常改动默认不使用 TDD。保留制品签名校验、安全检查及其他适用的静态检查——它们是本仓库的「测试体系」本体。
+
+离线静态门禁：`node scripts/check-release-workflows.mjs`（零依赖、不触发任何 workflow）校验触发边界 / repository-ref 守卫 / 权限最小化 / 矩阵签名聚合 fixtures / 镜像 digest 汇总 fixtures / OCI provenance+SBOM attestations / web 镜像构建上下文排除；`node scripts/test-release-plan.mjs` 校验 ReleasePlan/artifact provenance（resolved SHA、exact toolchain、SBOM/SLSA subject、Ed25519 签名与 digest）fixtures。由 push/PR 的 `static-checks.yml` 执行（另跑钉版 actionlint）。任何 `.github/workflows/**` 改动必须先在本地跑过它们。

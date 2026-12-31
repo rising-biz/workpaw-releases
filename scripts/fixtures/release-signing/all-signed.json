@@ -1,0 +1,24 @@
+{
+  "name": "五平台齐备：两条 darwin 腿 + windows 腿全部签名，闸门默认放行",
+  "env": {
+    "APPLE_AARCH64_SIGNED": "true",
+    "APPLE_X86_64_SIGNED": "true",
+    "WINDOWS_SIGNED": "true",
+    "REQUIRE_CODE_SIGNING": ""
+  },
+  "releaseTag": "v0.4.0",
+  "sourceSha": "3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d",
+  "isPrerelease": "false",
+  "expectExitCode": 0,
+  "expectUnsignedBanner": false,
+  "expectSigningJson": {
+    "tag": "v0.4.0",
+    "source_sha": "3f9fd511a01cd184a1acbe9ccf6751d159ed7d6d",
+    "prerelease": false,
+    "updater_signature_sidecars": true,
+    "apple_codesign": true,
+    "windows_authenticode": true,
+    "linux_native_signing": "not-applicable",
+    "require_code_signing_env": "unset"
+  }
+}
