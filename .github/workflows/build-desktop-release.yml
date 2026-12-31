@@ -388,7 +388,7 @@ jobs:
           config_file="$RUNNER_TEMP/tauri.windows.codesign.json"
           timestamp_url="${WINDOWS_TIMESTAMP_URL:-http://timestamp.digicert.com}"
           thumb="${WINDOWS_CERT_THUMBPRINT// /}"
-          if [[ "$timestamp_url" == *\"* || "$timestamp_url" == *"'"* ]]; then
+          if printf '%s' "$timestamp_url" | grep -qE "['\"]"; then
             echo "错误：WINDOWS_TIMESTAMP_URL 含引号字符，拒绝写入签名配置。" >&2
             exit 1
           fi
