@@ -531,7 +531,7 @@ jobs:
             echo "错误：未找到 Windows 安装包产物（bundle/nsis/*.exe、bundle/msi/*.msi）。" >&2
             exit 1
           fi
-          signtool="$(ls "/c/Program Files (x86)/Windows Kits/10/bin/"*/x64/signtool.exe 2>/dev/null | sort -V | tail -1 || true)"
+          signtool="$(find "/c/Program Files (x86)/Windows Kits/10/bin" -type f -path '*/x64/signtool.exe' -print 2>/dev/null | sort -V | tail -1 || true)"
           if [[ -z "$signtool" ]]; then
             echo "错误：未在 Windows Kits 目录中定位到 signtool.exe。" >&2
             exit 1
