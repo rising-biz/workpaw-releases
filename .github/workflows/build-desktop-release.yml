@@ -388,12 +388,10 @@ jobs:
           config_file="$RUNNER_TEMP/tauri.windows.codesign.json"
           timestamp_url="${WINDOWS_TIMESTAMP_URL:-http://timestamp.digicert.com}"
           thumb="${WINDOWS_CERT_THUMBPRINT// /}"
-          case "$timestamp_url" in
-            *'"'*|*'\''*)
-              echo "错误：WINDOWS_TIMESTAMP_URL 含引号字符，拒绝写入签名配置。" >&2
-              exit 1
-              ;;
-          esac
+          if [[ "$timestamp_url" == *\"* || "$timestamp_url" == *"'"* ]]; then
+            echo "错误：WINDOWS_TIMESTAMP_URL 含引号字符，拒绝写入签名配置。" >&2
+            exit 1
+          fi
           cat > "$config_file" <<JSON
           {
             "bundle": {
@@ -429,7 +427,7 @@ jobs:
           mkdir -p "$shim_dir"
           cat > "$shim_dir/pnpm" <<'SH'
           #!/usr/bin/env bash
-          exec npx -y pnpm@12.23.0 "$@"
+          exec pnpm@12.30.1 "$@"
           SH
           chmod +x "$shim_dir/pnpm"
           GITHUB_WORKSPACE="$PWD" PATH="$shim_dir:$PATH" bash scripts/ci/setup-workpaw-ui.sh
